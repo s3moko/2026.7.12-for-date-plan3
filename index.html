@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>関西デートスポットメモ</title>
+  <style>
+    :root {
+      --ink: #1f2430;
+      --muted: #657084;
+      --line: #d9dfeb;
+      --paper: #fbfcff;
+      --panel: #ffffff;
+      --sun: #f2a51a;
+      --rain: #3478a6;
+      --leaf: #357a63;
+      --rose: #c7576b;
+      --shadow: 0 16px 42px rgba(28, 37, 55, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.92)),
+        url("https://tse1.mm.bing.net/th?q=%E9%96%A2%E8%A5%BF%20%E3%83%87%E3%83%BC%E3%83%88%20%E9%A2%A8%E6%99%AF&w=1600&h=1000&c=7&rs=1&p=0") center / cover fixed;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 28px clamp(18px, 4vw, 48px) 16px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 6vw, 58px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 12px 0 0;
+      max-width: 720px;
+      color: #3f4a5e;
+      font-size: clamp(15px, 2.7vw, 18px);
+      line-height: 1.75;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto 42px;
+      display: grid;
+      grid-template-columns: minmax(290px, 390px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid rgba(217, 223, 235, .92);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .picker {
+      padding: 14px;
+      position: sticky;
+      top: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab, .spot {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      border-radius: 8px;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .tab {
+      min-height: 46px;
+      font-weight: 700;
+    }
+
+    .tab[aria-selected="true"] {
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .tab.sun[aria-selected="true"] { background: var(--sun); }
+    .tab.rain[aria-selected="true"] { background: var(--rain); }
+
+    .spot-list {
+      display: grid;
+      gap: 8px;
+      max-height: calc(100vh - 128px);
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .spot {
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      text-align: left;
+    }
+
+    .spot:hover, .tab:hover { transform: translateY(-1px); }
+
+    .spot[aria-selected="true"] {
+      border-color: #28334a;
+      background: #f3f7fb;
+    }
+
+    .thumb {
+      width: 44px;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e8edf5;
+    }
+
+    .spot-name {
+      display: block;
+      font-weight: 750;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .spot-area {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .detail {
+      overflow: hidden;
+    }
+
+    .hero {
+      min-height: 340px;
+      background: #e8edf5 center / cover no-repeat;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: clamp(18px, 4vw, 34px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.62));
+    }
+
+    .hero-text {
+      position: relative;
+      z-index: 1;
+      color: #fff;
+      text-shadow: 0 1px 18px rgba(0,0,0,.35);
+    }
+
+    .weather-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.42);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(27px, 5vw, 46px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .detail-body {
+      padding: clamp(16px, 4vw, 28px);
+      display: grid;
+      gap: 18px;
+    }
+
+    .summary {
+      margin: 0;
+      color: #344055;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      min-height: 98px;
+    }
+
+    .fact b {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .fact span {
+      display: block;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .memo {
+      margin: 0;
+      padding: 14px 16px;
+      border-left: 5px solid var(--leaf);
+      background: #eef8f4;
+      border-radius: 8px;
+      color: #294337;
+      line-height: 1.7;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .link-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 14px;
+      border: 1px solid #b8c4d7;
+      border-radius: 8px;
+      color: #1f3f66;
+      background: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: 1fr;
+        width: min(100% - 20px, 680px);
+      }
+
+      .picker {
+        position: static;
+      }
+
+      .spot-list {
+        max-height: none;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      header {
+        padding-top: 22px;
+      }
+
+      .spot-list {
+        grid-template-columns: 1fr;
+      }
+
+      .facts {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>関西デートスポットメモ</h1>
+    <p class="lead">天気に合わせて行き先を選べる一覧です。左のスポットを選ぶと、雰囲気・場所・おおよその費用・営業時間が切り替わります。</p>
+  </header>
+
+  <main>
+    <section class="panel picker" aria-label="スポット選択">
+      <div class="tabs" role="tablist" aria-label="天気">
+        <button class="tab sun" id="sunTab" type="button" aria-selected="true">晴れの日</button>
+        <button class="tab rain" id="rainTab" type="button" aria-selected="false">雨の日</button>
+      </div>
+      <div class="spot-list" id="spotList"></div>
+    </section>
+
+    <section class="panel detail" aria-live="polite">
+      <div class="hero" id="hero">
+        <div class="hero-text">
+          <div class="weather-label" id="weatherLabel">晴れの日</div>
+          <h2 id="title"></h2>
+        </div>
+      </div>
+      <div class="detail-body">
+        <p class="summary" id="summary"></p>
+        <div class="facts">
+          <div class="fact"><b>場所</b><span id="place"></span></div>
+          <div class="fact"><b>おおよその費用</b><span id="cost"></span></div>
+          <div class="fact"><b>営業時間</b><span id="hours"></span></div>
+        </div>
+        <p class="memo" id="memo"></p>
+        <div class="links">
+          <a class="link-button" id="mapLink" target="_blank" rel="noopener">地図で見る</a>
+          <a class="link-button" id="searchLink" target="_blank" rel="noopener">写真を探す</a>
+          <a class="link-button" id="officialLink" target="_blank" rel="noopener">公式・参考</a>
+        </div>
+        <p class="note">料金・営業時間は変動する場合があります。出発前に公式サイトで最新情報を確認してください。写真は各スポット名のネット画像検索サムネイルを表示しています。</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const imageUrl = query => `https://tse1.mm.bing.net/th?q=${encodeURIComponent(query)}&w=1200&h=760&c=7&rs=1&p=0`;
+
+    const spots = {
+      sun: [
+        {
+          name: "天川村",
+          area: "奈良県吉野郡",
+          query: "天川村 みたらい渓谷",
+          summary: "渓谷や清流、山の空気を楽しむ自然派デート。ドライブで景色を見ながら、散策やカフェ休憩を組み合わせると一日ゆっくり過ごせます。",
+          place: "奈良県吉野郡天川村周辺",
+          cost: "散策は無料。食事・駐車場込みで1人2,000円から4,000円目安",
+          hours: "屋外散策は自由。施設・飲食店は店舗ごとに異なります",
+          memo: "歩きやすい靴がおすすめ。夏は川沿いが涼しく、秋は紅葉がきれいです。",
+          official: "https://www.vill.tenkawa.nara.jp/"
+        },
+        {
+          name: "洞川温泉",
+          area: "奈良県吉野郡",
+          query: "洞川温泉 奈良",
+          summary: "レトロな温泉街を歩いて、日帰り入浴や名水グルメを楽しめる場所。夜は提灯の雰囲気も良く、落ち着いたデート向きです。",
+          place: "奈良県吉野郡天川村洞川",
+          cost: "日帰り入浴は1人700円前後から。食事込みで3,000円から6,000円目安",
+          hours: "温泉・旅館により異なります。日帰り入浴は昼から夕方中心",
+          memo: "山間部なので冬は冷えます。温泉後に冷えない服装が安心です。",
+          official: "https://www.dorogawaonsen.jp/"
+        },
+        {
+          name: "空庭温泉",
+          area: "大阪市港区",
+          query: "空庭温泉 大阪",
+          summary: "館内着で歩ける大型温泉テーマパーク。屋上庭園、岩盤浴、食事処がまとまっていて、天気が良い日は庭園散歩も気持ちいいです。",
+          place: "大阪府大阪市港区弁天1-2-3 大阪ベイタワー",
+          cost: "入館は1人2,790円前後から。岩盤浴・飲食は別料金",
+          hours: "おおむね11:00から23:00。日程により変動あり",
+          memo: "混雑日は事前チケット確認がおすすめ。手ぶらで行きやすいのが強みです。",
+          official: "https://www.solaniwa.com/"
+        },
+        {
+          name: "喜光寺",
+          area: "奈良市",
+          query: "喜光寺 奈良 蓮",
+          summary: "蓮の花で知られる静かな古寺。派手さよりも、ゆっくり歩いて季節の花や本堂の雰囲気を味わうデートに合います。",
+          place: "奈良県奈良市菅原町508",
+          cost: "拝観料は1人500円前後",
+          hours: "通常9:00から16:00頃。季節行事で変動あり",
+          memo: "蓮の見頃は初夏から夏の朝。写真を撮るなら早めの時間がきれいです。",
+          official: "https://www.kikouji.com/"
+        },
+        {
+          name: "薬師寺",
+          area: "奈良市",
+          query: "薬師寺 奈良",
+          summary: "世界遺産の伽藍をゆっくり巡れる王道の奈良デート。近くの唐招提寺やカフェと合わせると、半日コースにしやすいです。",
+          place: "奈良県奈良市西ノ京町457",
+          cost: "拝観料は1人1,100円前後。特別公開時は変動あり",
+          hours: "通常8:30から17:00頃。受付は閉門30分前までが目安",
+          memo: "境内が広いので、晴れの日は日差し対策があると快適です。",
+          official: "https://yakushiji.or.jp/"
+        },
+        {
+          name: "伊根町",
+          area: "京都府与謝郡",
+          query: "伊根の舟屋 京都",
+          summary: "海沿いに舟屋が並ぶ、のんびりした港町。遊覧船、カフェ、散策で過ごすと非日常感が出ます。",
+          place: "京都府与謝郡伊根町平田周辺",
+          cost: "散策は無料。遊覧船・食事込みで1人3,000円から7,000円目安",
+          hours: "町歩きは自由。遊覧船や店舗は日中営業が中心",
+          memo: "車移動が便利。海沿いは風が強い日もあるので羽織りものを。",
+          official: "https://www.ine-kankou.jp/"
+        },
+        {
+          name: "天橋立",
+          area: "京都府宮津市",
+          query: "天橋立 京都",
+          summary: "日本三景のひとつ。ビューランドや傘松公園から眺めたり、松並木を歩いたり、自転車で渡るのも楽しいスポットです。",
+          place: "京都府宮津市文珠周辺",
+          cost: "散策は無料。展望施設・リフト込みで1人1,000円から2,000円前後",
+          hours: "松並木散策は自由。展望施設はおおむね9:00から17:00頃",
+          memo: "伊根町とセットにすると遠出デート感が強くなります。",
+          official: "https://www.amanohashidate.jp/"
+        },
+        {
+          name: "琵琶湖テラス",
+          area: "滋賀県大津市",
+          query: "びわ湖テラス",
+          summary: "ロープウェイで上がる絶景テラス。晴れの日の開放感が強く、写真を撮る時間も含めてゆったり楽しめます。",
+          place: "滋賀県大津市木戸1547-1 びわ湖バレイ内",
+          cost: "ロープウェイ往復は1人3,500円前後から。飲食別",
+          hours: "季節により変動。日中営業が中心で、ロープウェイ運行状況の確認必須",
+          memo: "山上は地上より涼しいです。風がある日は上着があると安心。",
+          official: "https://www.biwako-valley.com/"
+        },
+        {
+          name: "生駒山上遊園地",
+          area: "奈良県生駒市",
+          query: "生駒山上遊園地",
+          summary: "入園無料で、乗り物ごとに楽しめる昔ながらの遊園地。大阪平野の景色も良く、軽めの遊園地デートにぴったりです。",
+          place: "奈良県生駒市菜畑2312-1",
+          cost: "入園無料。乗り物は1回300円から500円前後、フリーパス利用も可",
+          hours: "営業日はおおむね10:00から17:00頃。季節・曜日で変動",
+          memo: "営業日が限られる時期があります。行く前にカレンダー確認を。",
+          official: "https://www.ikomasanjou.com/"
+        },
+        {
+          name: "とれとれ市場",
+          area: "和歌山県白浜町",
+          query: "とれとれ市場 南紀白浜",
+          summary: "海鮮、土産、食べ歩きがまとまった白浜の定番。白浜観光や温泉と組み合わせやすい立ち寄りスポットです。",
+          place: "和歌山県西牟婁郡白浜町堅田2521",
+          cost: "入場無料。食事・買い物で1人2,000円から5,000円目安",
+          hours: "おおむね8:30から18:30頃。店舗・時期で変動",
+          memo: "昼前後は混みやすいので、早めか遅めに寄ると動きやすいです。",
+          official: "https://toretore.com/ichiba/"
+        },
+        {
+          name: "アドベンチャーワールド",
+          area: "和歌山県白浜町",
+          query: "アドベンチャーワールド 和歌山",
+          summary: "動物園・水族館・遊園地がまとまった大型テーマパーク。見る場所が多いので、一日デートとして計画しやすいです。",
+          place: "和歌山県西牟婁郡白浜町堅田2399",
+          cost: "入園券は大人1人5,300円前後。飲食・有料体験は別",
+          hours: "日程により変動。おおむね10:00から17:00頃が中心",
+          memo: "ショー時間を先に見ると回りやすいです。白浜旅行の主役にできます。",
+          official: "https://www.aws-s.com/"
+        },
+        {
+          name: "プリンの森",
+          area: "奈良市",
+          query: "まほろば大仏プリン本舗 プリンの森",
+          summary: "絵本のような外観とプリンが人気のスイーツスポット。奈良ドライブの休憩や、写真を撮りたい日に向いています。",
+          place: "奈良県奈良市奈良阪町1073",
+          cost: "プリン・ドリンクで1人700円から1,500円前後",
+          hours: "おおむね11:30から17:30頃。売り切れ・時期で変動あり",
+          memo: "週末は駐車場や店内が混みやすいので、時間に余裕を。",
+          official: "https://daibutsu-purin.com/"
+        }
+      ],
+      rain: [
+        {
+          name: "奈良ミ・ナーラ",
+          area: "奈良市",
+          query: "奈良 ミ・ナーラ 金魚ミュージアム",
+          summary: "ボウリング、カラオケ、金魚ミュージアムをまとめて楽しめる屋内デート。雨の日でも予定を組み替えやすいのが魅力です。",
+          place: "奈良県奈良市二条大路南1-3-1",
+          cost: "金魚ミュージアムは1人1,300円前後。ボウリング・カラオケは利用時間で変動",
+          hours: "施設により異なります。ミュージアムは日中から夜まで営業の日が多め",
+          memo: "食事や買い物も同じ建物で済ませやすく、雨が強い日にも便利です。",
+          official: "https://www.mina-ra.com/"
+        },
+        {
+          name: "バンドー神戸青少年科学館",
+          area: "神戸市中央区",
+          query: "バンドー神戸青少年科学館 プラネタリウム",
+          summary: "展示とプラネタリウムを楽しめる科学館。落ち着いた屋内デートで、三宮からもアクセスしやすいです。",
+          place: "兵庫県神戸市中央区港島中町7-7-6",
+          cost: "展示室・プラネタリウム合わせて1人1,000円前後から",
+          hours: "通常9:30から16:30頃。金土日祝は夜投映がある場合あり",
+          memo: "プラネタリウムは投映時間が決まっているので先に時間確認を。",
+          official: "https://www.kobe-kagakukan.jp/"
+        },
+        {
+          name: "イオンモール高の原",
+          area: "京都府木津川市",
+          query: "イオンモール高の原 映画",
+          summary: "映画、ショッピング、食事をまとめやすい定番の雨の日プラン。気楽に会いたい日や、遅め集合にも向いています。",
+          place: "京都府木津川市相楽台1-1-1",
+          cost: "映画は1人2,000円前後。食事込みで3,000円から6,000円目安",
+          hours: "専門店はおおむね10:00から21:00。映画館は上映スケジュールによる",
+          memo: "映画の前後にごはんを挟むと、会話の時間も作りやすいです。",
+          official: "https://www.aeon.jp/sc/takanohara/"
+        },
+        {
+          name: "大阪市立科学館",
+          area: "大阪市北区",
+          query: "大阪市立科学館 プラネタリウム",
+          summary: "本格的なプラネタリウムと科学展示が楽しめる屋内スポット。中之島周辺のカフェや美術館とも合わせやすいです。",
+          place: "大阪府大阪市北区中之島4-2-1",
+          cost: "展示場・プラネタリウムで1人1,000円前後から",
+          hours: "通常9:30から17:00頃。休館日・投映時間に注意",
+          memo: "人気回は満席になることがあります。時間を決めて行くと安心です。",
+          official: "https://www.sci-museum.jp/"
+        },
+        {
+          name: "兵庫県立美術館",
+          area: "神戸市中央区",
+          query: "兵庫県立美術館 神戸",
+          summary: "安藤忠雄建築と展覧会を楽しむ落ち着いたデート。海沿いの雰囲気もあり、雨の日でもしっとり過ごせます。",
+          place: "兵庫県神戸市中央区脇浜海岸通1-1-1",
+          cost: "コレクション展は1人500円前後。特別展は展覧会ごとに変動",
+          hours: "通常10:00から18:00頃。月曜休館が多め",
+          memo: "展示後にミュージアムショップや近隣カフェへ流れやすいです。",
+          official: "https://www.artm.pref.hyogo.jp/"
+        },
+        {
+          name: "錦市場",
+          area: "京都市中京区",
+          query: "錦市場 京都",
+          summary: "京都らしい食べ歩きと買い物が楽しめるアーケード街。雨でも歩きやすく、短時間でも満足感があります。",
+          place: "京都府京都市中京区錦小路通",
+          cost: "食べ歩きで1人1,500円から4,000円目安",
+          hours: "店舗により異なります。多くは10:00から17:00頃が中心",
+          memo: "混雑しやすいので、食べ歩きは譲り合いながら。近くの河原町散策にもつなげやすいです。",
+          official: "https://www.kyoto-nishiki.or.jp/"
+        },
+        {
+          name: "ニフレル + VS PARK",
+          area: "大阪府吹田市",
+          query: "ニフレル VS PARK EXPOCITY",
+          summary: "水族館のようなミュージアムと、体を動かす屋内アクティビティを同じEXPOCITY内で楽しめるプラン。雨の日でもかなり遊べます。",
+          place: "大阪府吹田市千里万博公園2-1 EXPOCITY",
+          cost: "ニフレルは1人2,200円前後、VS PARKは2時間3,000円前後から",
+          hours: "ニフレルは日中から夜まで、VS PARKはおおむね10:00から21:00頃。日程で変動",
+          memo: "観る時間と遊ぶ時間のバランスが良いので、初デートより少し仲良くなってからも楽しいです。",
+          official: "https://www.nifrel.jp/"
+        }
+      ]
+    };
+
+    const labels = { sun: "晴れの日", rain: "雨の日" };
+    let currentWeather = "sun";
+    let currentIndex = 0;
+
+    const spotList = document.getElementById("spotList");
+    const sunTab = document.getElementById("sunTab");
+    const rainTab = document.getElementById("rainTab");
+
+    function renderList() {
+      spotList.innerHTML = "";
+      spots[currentWeather].forEach((spot, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "spot";
+        button.setAttribute("aria-selected", String(index === currentIndex));
+        button.innerHTML = `
+          <img class="thumb" alt="" src="${imageUrl(spot.query)}">
+          <span>
+            <span class="spot-name">${spot.name}</span>
+            <span class="spot-area">${spot.area}</span>
+          </span>
+        `;
+        button.addEventListener("click", () => {
+          currentIndex = index;
+          renderList();
+          renderDetail();
+        });
+        spotList.appendChild(button);
+      });
+    }
+
+    function renderDetail() {
+      const spot = spots[currentWeather][currentIndex];
+      document.getElementById("hero").style.backgroundImage = `url("${imageUrl(spot.query)}")`;
+      document.getElementById("weatherLabel").textContent = labels[currentWeather];
+      document.getElementById("title").textContent = spot.name;
+      document.getElementById("summary").textContent = spot.summary;
+      document.getElementById("place").textContent = spot.place;
+      document.getElementById("cost").textContent = spot.cost;
+      document.getElementById("hours").textContent = spot.hours;
+      document.getElementById("memo").textContent = spot.memo;
+      document.getElementById("mapLink").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.place)}`;
+      document.getElementById("searchLink").href = `https://www.bing.com/images/search?q=${encodeURIComponent(spot.query)}`;
+      document.getElementById("officialLink").href = spot.official;
+    }
+
+    function switchWeather(weather) {
+      currentWeather = weather;
+      currentIndex = 0;
+      sunTab.setAttribute("aria-selected", String(weather === "sun"));
+      rainTab.setAttribute("aria-selected", String(weather === "rain"));
+      renderList();
+      renderDetail();
+    }
+
+    sunTab.addEventListener("click", () => switchWeather("sun"));
+    rainTab.addEventListener("click", () => switchWeather("rain"));
+
+    renderList();
+    renderDetail();
+  </script>
+</body>
+</html>
